@@ -1,0 +1,45 @@
+{
+  "name": "@showcraft/web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "sync:embed": "node -e \"require('fs').copyFileSync('../embed/dist/luvioiq-embed.js', 'public/luvioiq-embed.js')\"",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "pretest:e2e": "npm --prefix ../embed run build && npm run sync:embed",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@ffmpeg/ffmpeg": "^0.12.15",
+    "@ffmpeg/util": "^0.12.2",
+    "@floating-ui/react": "^0.27.20",
+    "@google/model-viewer": "^4.4.0",
+    "@stylexjs/stylex": "^0.19.2",
+    "@tanstack/react-query": "^5.90.0",
+    "framer-motion": "^15.0.0",
+    "gifenc": "^1.0.3",
+    "jspdf": "^4.2.1",
+    "jszip": "^3.10.2",
+    "lucide-react": "^0.511.0",
+    "qrcode.react": "^4.2.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "three": "^0.183.2",
+    "zustand": "^5.0.5"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@stylexjs/unplugin": "^0.19.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.8.3",
+    "unplugin": "^2.3.11",
+    "vite": "^8.4.1"
+  }
+}

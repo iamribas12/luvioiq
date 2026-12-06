@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ShowCraft Standalone Shadow DOM Embed Demo</title>
+    <style>
+      body {
+        font-family: "Comic Sans MS", cursive;
+        background: #fef08a;
+        color: #b91c1c;
+        padding: 32px;
+      }
+      h3, p, button {
+        color: #b91c1c !important;
+        border: 3px dashed #dc2626 !important;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Host Page (Hostile Global CSS)</h1>
+    <p>Global host CSS does not bleed into the standalone ShowCraft embed below:</p>
+
+    <script
+      src="./dist/showcraft-embed.js"
+      data-type="testimonials"
+      data-id="showcraft-hq"
+      data-layout="bento"
+      data-api-base="http://localhost:8080"
+      async
+    ></script>
+  </body>
+</html>

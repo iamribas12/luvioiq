@@ -1,0 +1,19 @@
+{$API_DOMAIN:api.luvioiq.com} {
+	encode zstd gzip
+
+	# Route API & webhook traffic to the Go Fiber v2 binary
+	handle /api/* {
+		reverse_proxy api:8080
+	}
+
+	# Health endpoint
+	handle /health {
+		reverse_proxy api:8080
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+}

@@ -1,0 +1,40 @@
+# Local Development Infrastructure (PostgreSQL 16 + Redis 7)
+# Run with: docker compose -f docker/docker-compose.yml up -d
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: showcraft-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-showcraft}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-showcraft}
+      POSTGRES_DB: ${POSTGRES_DB:-showcraft}
+    ports:
+      - "5432:5432"
+    volumes:
+      - showcraft_pgdata:/var/lib/postgresql/data
+      - ../apps/api/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-showcraft}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: showcraft-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - showcraft_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  showcraft_pgdata:
+  showcraft_redisdata:
