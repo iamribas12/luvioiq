@@ -94,10 +94,16 @@ func (s *PostgresStore) ensureSchemaAndSeed(ctx context.Context) error {
 		return err
 	}
 	if count > 0 {
-		// Ensure demo headphones showcase exists for public 3D links
+		// Ensure demo headphones showcase and sample product tour exist for public /view links
 		_, _ = s.pool.Exec(ctx, `
 			INSERT INTO showcases_3d (workspace_id, title, slug, model_r2_key, variant, price_label, buy_now_url)
 			SELECT id, 'Studio Reference Headphones', 'studio-headphones', '/models/studio-headphones.glb', 'split_ecommerce', '$349', 'https://luvioiq.com/pricing'
+			FROM workspaces WHERE slug = 'luvioiq-hq'
+			ON CONFLICT (slug) DO NOTHING
+		`)
+		_, _ = s.pool.Exec(ctx, `
+			INSERT INTO product_tours (workspace_id, title, slug, frame_style, steps)
+			SELECT id, 'Revenue Analytics Walkthrough', 'analytics-product-tour', 'browser', '[{"id":"step-1","x_percent":26,"y_percent":34,"zoom_scale":1.35,"title":"Net Revenue Pulse","description":"Track net dollar retention, expansion MRR, and cohort health from one unified view.","cta_text":"Inspect filters","cta_url":"#"},{"id":"step-2","x_percent":70,"y_percent":48,"zoom_scale":1.25,"title":"Cohort Drilldown","description":"Slice expansion revenue by acquisition channel and plan tier in real time.","cta_text":"Finish tour","cta_url":"#"}]'::jsonb
 			FROM workspaces WHERE slug = 'luvioiq-hq'
 			ON CONFLICT (slug) DO NOTHING
 		`)
@@ -135,6 +141,15 @@ func (s *PostgresStore) ensureSchemaAndSeed(ctx context.Context) error {
 	_, err = s.pool.Exec(ctx, `
 		INSERT INTO showcases_3d (workspace_id, title, slug, model_r2_key, variant, price_label, buy_now_url)
 		VALUES ($1, 'Studio Reference Headphones', 'studio-headphones', '/models/studio-headphones.glb', 'split_ecommerce', '$349', 'https://luvioiq.com/pricing')
+		ON CONFLICT (slug) DO NOTHING
+	`, DemoWorkspaceID)
+	if err != nil {
+		return err
+	}
+
+	_, err = s.pool.Exec(ctx, `
+		INSERT INTO product_tours (workspace_id, title, slug, frame_style, steps)
+		VALUES ($1, 'Revenue Analytics Walkthrough', 'analytics-product-tour', 'browser', '[{"id":"step-1","x_percent":26,"y_percent":34,"zoom_scale":1.35,"title":"Net Revenue Pulse","description":"Track net dollar retention, expansion MRR, and cohort health from one unified view.","cta_text":"Inspect filters","cta_url":"#"},{"id":"step-2","x_percent":70,"y_percent":48,"zoom_scale":1.25,"title":"Cohort Drilldown","description":"Slice expansion revenue by acquisition channel and plan tier in real time.","cta_text":"Finish tour","cta_url":"#"}]'::jsonb)
 		ON CONFLICT (slug) DO NOTHING
 	`, DemoWorkspaceID)
 	if err != nil {
@@ -249,7 +264,7 @@ func (s *PostgresStore) ListWorkspacesByOwner(ctx context.Context, ownerID strin
 	}
 	defer rows.Close()
 
-	var out []models.Workspace
+	out := []models.Workspace{}
 	for rows.Next() {
 		var ws models.Workspace
 		if err := rows.Scan(&ws.ID, &ws.OwnerID, &ws.Name, &ws.Slug, &ws.PlanTier, &ws.CustomDomain, &ws.DomainVerified, &ws.TrialEndsAt, &ws.CreatedAt); err != nil {
@@ -370,7 +385,7 @@ func (s *PostgresStore) ListWorkspaceMembers(ctx context.Context, workspaceID st
 	}
 	defer rows.Close()
 
-	var out []models.WorkspaceMember
+	out := []models.WorkspaceMember{}
 	for rows.Next() {
 		var m models.WorkspaceMember
 		if err := rows.Scan(&m.ID, &m.WorkspaceID, &m.UserID, &m.Email, &m.Role, &m.Status, &m.InvitedAt); err != nil {
@@ -576,7 +591,7 @@ func (s *PostgresStore) ListTestimonials(ctx context.Context, workspaceID, statu
 	}
 	defer rows.Close()
 
-	var out []models.Testimonial
+	out := []models.Testimonial{}
 	for rows.Next() {
 		var t models.Testimonial
 		if err := rows.Scan(&t.ID, &t.WorkspaceID, &t.AuthorName, &t.AuthorRole, &t.AuthorCompany, &t.Rating, &t.Content, &t.VideoR2Key, &t.AvatarR2Key, &t.Status, &t.CreatedAt); err != nil {
@@ -661,7 +676,7 @@ func (s *PostgresStore) ListTours(ctx context.Context, workspaceID string) ([]mo
 	}
 	defer rows.Close()
 
-	var out []models.ProductTour
+	out := []models.ProductTour{}
 	for rows.Next() {
 		var t models.ProductTour
 		var stepsRaw []byte
@@ -697,6 +712,9 @@ func (s *PostgresStore) CreateTour(ctx context.Context, tour models.ProductTour)
 	}
 	if tour.FrameStyle == "" {
 		tour.FrameStyle = models.FrameBrowser
+	}
+	if tour.Steps == nil {
+		tour.Steps = []models.TourStep{}
 	}
 	stepsJSON, _ := json.Marshal(tour.Steps)
 	err := s.pool.QueryRow(ctx, `
@@ -752,7 +770,7 @@ func (s *PostgresStore) ListShowcases3D(ctx context.Context, workspaceID string)
 	}
 	defer rows.Close()
 
-	var out []models.Showcase3D
+	out := []models.Showcase3D{}
 	for rows.Next() {
 		var sc models.Showcase3D
 		var hotspotsRaw, swatchesRaw []byte
@@ -790,6 +808,12 @@ func (s *PostgresStore) CreateShowcase3D(ctx context.Context, sc models.Showcase
 	}
 	if sc.Variant == "" {
 		sc.Variant = models.VariantDarkPedestal
+	}
+	if sc.Hotspots == nil {
+		sc.Hotspots = []models.Hotspot3D{}
+	}
+	if sc.ColorSwatches == nil {
+		sc.ColorSwatches = []models.ColorSwatch3D{}
 	}
 	hotspotsJSON, _ := json.Marshal(sc.Hotspots)
 	swatchesJSON, _ := json.Marshal(sc.ColorSwatches)
@@ -914,7 +938,7 @@ func (s *PostgresStore) ListVideoProjects(ctx context.Context, workspaceID strin
 	}
 	defer rows.Close()
 
-	var out []models.VideoProject
+	out := []models.VideoProject{}
 	for rows.Next() {
 		var vp models.VideoProject
 		var segRaw []byte
@@ -1028,7 +1052,7 @@ func (s *PostgresStore) ListSocialDecks(ctx context.Context, workspaceID string)
 	}
 	defer rows.Close()
 
-	var out []models.SocialDeck
+	out := []models.SocialDeck{}
 	for rows.Next() {
 		var d models.SocialDeck
 		var slidesRaw []byte
