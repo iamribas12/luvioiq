@@ -10,11 +10,17 @@ tmp/
 bin/
 *.exe
 apps/api/server
+apps/api/data/
 
-# Environment & Secrets
+# Environment & Secrets (never commit real .env files)
 .env
-.env.local
-.env.*.local
+.env.*
+apps/*/.env
+apps/*/.env.*
+deploy/.env
+deploy/.env.*
+!.env.example
+!deploy/.env.production.example
 
 # Logs & OS
 *.log

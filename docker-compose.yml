@@ -1,10 +1,13 @@
 services:
   redis:
     image: redis:7-alpine
+    container_name: luvioiq-redis
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
     volumes:
       - redis_data:/data
+    networks:
+      - default
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -15,6 +18,7 @@ services:
     build:
       context: ./apps/api
       dockerfile: Dockerfile
+    container_name: luvioiq-api
     restart: unless-stopped
     depends_on:
       redis:
@@ -47,25 +51,18 @@ services:
       RAZORPAY_PLAN_PRO_ANNUAL: ${RAZORPAY_PLAN_PRO_ANNUAL:-}
       RAZORPAY_PLAN_AGENCY_MONTHLY: ${RAZORPAY_PLAN_AGENCY_MONTHLY:-}
       RAZORPAY_PLAN_AGENCY_ANNUAL: ${RAZORPAY_PLAN_AGENCY_ANNUAL:-}
-    ports:
-      - "8080:8080"
+    expose:
+      - "8080"
+    networks:
+      default:
+      quick-freight-enterprise_default:
+        aliases:
+          - luvioiq-api
 
-  caddy:
-    image: caddy:2-alpine
-    restart: unless-stopped
-    depends_on:
-      - api
-    environment:
-      API_DOMAIN: ${API_DOMAIN:-api.luvioiq.com}
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
+networks:
+  default:
+  quick-freight-enterprise_default:
+    external: true
 
 volumes:
   redis_data:
-  caddy_data:
-  caddy_config:

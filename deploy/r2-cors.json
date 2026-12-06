@@ -3,8 +3,9 @@
     "AllowedOrigins": [
       "http://localhost:5173",
       "http://localhost:4173",
+      "https://luvioiq.vercel.app",
       "https://app.luvioiq.com",
-      "https://luvioiq.pages.dev"
+      "https://luvioiq.com"
     ],
     "AllowedMethods": ["GET", "PUT", "HEAD"],
     "AllowedHeaders": ["Content-Type", "x-amz-*"],

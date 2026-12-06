@@ -1,14 +1,14 @@
-{$API_DOMAIN:api.luvioiq.com} {
+# Add this site block to your existing VPS Caddyfile (inside quick-freight-enterprise_default)
+{$API_DOMAIN:luvioiq-api.duckdns.org} {
 	encode zstd gzip
 
-	# Route API & webhook traffic to the Go Fiber v2 binary
+	# Route API, media, & webhook traffic to the luvioiq-api container
 	handle /api/* {
-		reverse_proxy api:8080
+		reverse_proxy luvioiq-api:8080
 	}
 
-	# Health endpoint
 	handle /health {
-		reverse_proxy api:8080
+		reverse_proxy luvioiq-api:8080
 	}
 
 	header {
