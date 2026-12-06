@@ -509,6 +509,15 @@ export const api = {
     );
   },
 
+  trackPublicEvent(widgetType: string, targetSlug: string, eventName: string): void {
+    void fetch(`${API_BASE}/api/v1/public/events`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
+      body: JSON.stringify({ widgetType, targetSlug, eventName }),
+    }).catch(() => undefined);
+  },
+
   async listVideoProjects(): Promise<VideoProject[]> {
     const res = await request<{ items: VideoProject[] }>('/api/v1/videos');
     return res.items ?? [];

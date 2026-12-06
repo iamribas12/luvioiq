@@ -28,12 +28,7 @@ export default function PublicTourViewPage({
 
   useEffect(() => {
     if (!tour) return;
-    void fetch('/api/v1/public/events', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      keepalive: true,
-      body: JSON.stringify({ widgetType: 'tour', targetSlug: slug, eventName: 'view' }),
-    }).catch(() => undefined);
+    api.trackPublicEvent('tour', slug, 'view');
   }, [tour, slug]);
 
   if (isLoading) {
@@ -232,16 +227,7 @@ export default function PublicTourViewPage({
                     type="button"
                     onClick={() => {
                       if (stepIdx === steps.length - 1) {
-                        void fetch('/api/v1/public/events', {
-                          method: 'POST',
-                          headers: { 'Content-Type': 'application/json' },
-                          keepalive: true,
-                          body: JSON.stringify({
-                            widgetType: 'tour',
-                            targetSlug: slug,
-                            eventName: 'step_complete',
-                          }),
-                        }).catch(() => undefined);
+                        api.trackPublicEvent('tour', slug, 'step_complete');
                       }
                       setStepIdx((i) => (i + 1) % Math.max(1, steps.length));
                     }}

@@ -24,12 +24,7 @@ export default function PublicVideoViewPage({
 
   useEffect(() => {
     if (!video) return;
-    void fetch('/api/v1/public/events', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      keepalive: true,
-      body: JSON.stringify({ widgetType: 'video', targetSlug: id, eventName: 'view' }),
-    }).catch(() => undefined);
+    api.trackPublicEvent('video', id, 'view');
   }, [video, id]);
 
   if (isLoading) {
@@ -100,14 +95,7 @@ export default function PublicVideoViewPage({
                   controls
                   playsInline
                   className="aspect-[9/16] w-full bg-black object-cover"
-                  onPlay={() => {
-                    void fetch('/api/v1/public/events', {
-                      method: 'POST',
-                      headers: { 'Content-Type': 'application/json' },
-                      keepalive: true,
-                      body: JSON.stringify({ widgetType: 'video', targetSlug: id, eventName: 'play' }),
-                    }).catch(() => undefined);
-                  }}
+                  onPlay={() => api.trackPublicEvent('video', id, 'play')}
                 />
               ) : (
                 <div className="flex aspect-[9/16] flex-col items-center justify-center gap-3 p-6 text-center">
